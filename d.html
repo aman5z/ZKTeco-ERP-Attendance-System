@@ -229,6 +229,8 @@ body[data-layout="compact"] .btn { padding: 4px 10px; font-size: 11px; }
 body[data-font="outfit"] { --sans: 'Outfit', sans-serif; --mono: 'Outfit', sans-serif; }
 body[data-font="mono"] { --sans: 'IBM Plex Mono', monospace; }
 body[data-font="system"] { --sans: system-ui, -apple-system, sans-serif; }
+body[data-font="serif"] { --sans: Georgia, 'Times New Roman', serif; }
+body[data-font="rounded"] { --sans: ui-rounded, 'Segoe UI Rounded', 'Arial Rounded MT Bold', sans-serif; }
 
 body[data-glass="true"] .header, body[data-glass="true"] .sidebar {
   background: color-mix(in srgb, var(--surface) 65%, transparent) !important;
@@ -244,6 +246,38 @@ body[data-glass="true"] .card, body[data-glass="true"] .settings-section {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255,255,255,0.08);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* ── FONT SIZE / DENSITY SCALE (Design Studio) ── */
+body[data-fontsize="sm"]{zoom:.9}
+body[data-fontsize="md"]{zoom:1}
+body[data-fontsize="lg"]{zoom:1.1}
+body[data-fontsize="xl"]{zoom:1.25}
+body[data-layout="spacious"] .card-body{padding:24px}
+body[data-layout="spacious"] .page{padding:24px}
+body[data-layout="spacious"]{--sidebar-w:250px;--header-h:60px}
+
+/* ── CONTENT ALIGNMENT (Design Studio) ── */
+body[data-align="center"] .page-hdr-left, body[data-align="center"] .settings-section p{text-align:center}
+body[data-align="right"] .page-hdr-left, body[data-align="right"] .settings-section p{text-align:right}
+
+/* ── CORNER / RADIUS STYLE (Design Studio) ── */
+body[data-radius="sharp"]{--radius:0px;--radius-sm:0px}
+body[data-radius="soft"]{--radius:8px;--radius-sm:5px}
+body[data-radius="round"]{--radius:16px;--radius-sm:10px}
+body[data-radius="pill"]{--radius:24px;--radius-sm:16px}
+body[data-radius="pill"] .btn{border-radius:999px}
+
+/* ── ANIMATION SPEED / INTENSITY (Design Studio) ── */
+body[data-anim="none"] *{animation:none !important;transition:none !important}
+body[data-anim="subtle"]{--anim-dur:.5s}
+body[data-anim="subtle"] *{transition-duration:.5s !important}
+body[data-anim="normal"]{--anim-dur:.25s}
+body[data-anim="playful"]{--anim-dur:.15s}
+body[data-anim="playful"] .card{transition:transform .15s ease,box-shadow .15s ease}
+body[data-anim="playful"] .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+@media (prefers-reduced-motion: reduce){
+  body:not([data-anim]) *{animation:none !important;transition:none !important}
 }
 
 /* Micro-animations */
@@ -2174,6 +2208,7 @@ input:checked+.slider:before{transform:translateX(16px);background:#000}
                   <option value="default">Standard Navigation (Sidebar)</option>
                   <option value="topbar">Horizontal Topbar (Tabs)</option>
                   <option value="compact">Compact Density (Data Heavy)</option>
+                  <option value="spacious">Spacious (Extra Breathing Room)</option>
                 </select>
                 <label>Typography Style</label>
                 <select class="form-control" id="sFontFamily" onchange="valFont(this.value)" style="margin-bottom:8px">
@@ -2181,8 +2216,38 @@ input:checked+.slider:before{transform:translateX(16px);background:#000}
                   <option value="outfit">Outfit (Geometric & Bold)</option>
                   <option value="mono">IBM Plex Mono (Technical)</option>
                   <option value="system">System Default</option>
+                  <option value="serif">Georgia (Classic Serif)</option>
+                  <option value="rounded">Rounded (Friendly)</option>
+                </select>
+                <label>Font Size</label>
+                <select class="form-control" id="sFontSize" onchange="valFontSize(this.value)" style="margin-bottom:8px">
+                  <option value="sm">Small</option>
+                  <option value="md">Medium (Default)</option>
+                  <option value="lg">Large</option>
+                  <option value="xl">Extra Large</option>
+                </select>
+                <label>Content Alignment</label>
+                <select class="form-control" id="sAlign" onchange="valAlign(this.value)" style="margin-bottom:8px">
+                  <option value="left">Left (Default)</option>
+                  <option value="center">Center</option>
+                  <option value="right">Right</option>
+                </select>
+                <label>Corner Style</label>
+                <select class="form-control" id="sRadius" onchange="valRadius(this.value)" style="margin-bottom:8px">
+                  <option value="sharp">Sharp (Square)</option>
+                  <option value="soft">Soft (Default)</option>
+                  <option value="round">Round</option>
+                  <option value="pill">Pill</option>
+                </select>
+                <label>Animation Intensity</label>
+                <select class="form-control" id="sAnim" onchange="valAnim(this.value)" style="margin-bottom:8px">
+                  <option value="none">None (Reduce Motion)</option>
+                  <option value="subtle">Subtle</option>
+                  <option value="normal">Normal (Default)</option>
+                  <option value="playful">Playful</option>
                 </select>
                 <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sGlass" onchange="valGlass(this.checked)"> Enable Premium Glassmorphism UI</label>
+                <a class="btn btn-secondary btn-sm" href="/customize.html" target="_blank" style="display:inline-block;margin-top:12px">🎨 Open Design Studio (Full Customization)</a>
               </div>
             </div>
           <div>

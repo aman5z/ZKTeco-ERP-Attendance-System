@@ -27,13 +27,48 @@ const CFG = {
   get layout(){ return ls('layout')||'default'; },
   get font(){ return ls('font')||'default'; },
   get glass(){ return ls('glass')==='true'; },
+  get fontSize(){ return ls('fontsize')||'md'; },
+  get align(){ return ls('align')||'left'; },
+  get radius(){ return ls('radius')||'soft'; },
+  get anim(){ return ls('anim')||'normal'; },
+  get accent(){ return ls('accent')||''; },
+  get hiddenNav(){ return tryJ(ls('hiddenNav'))||[]; },
+  get customThemes(){ return tryJ(ls('customThemes'))||[]; },
 };
 
 (function initAesthetics(){
   document.body.setAttribute('data-layout', CFG.layout);
   document.body.setAttribute('data-font', CFG.font);
   document.body.setAttribute('data-glass', CFG.glass);
+  document.body.setAttribute('data-fontsize', CFG.fontSize);
+  document.body.setAttribute('data-align', CFG.align);
+  document.body.setAttribute('data-radius', CFG.radius);
+  document.body.setAttribute('data-anim', CFG.anim);
+  if (CFG.accent) document.documentElement.style.setProperty('--accent', CFG.accent);
+  applyCustomThemeVars();
+  applyHiddenNav();
 })();
+
+// Applies inline CSS variables for the active saved custom theme (if selected).
+function applyCustomThemeVars(){
+  if (CFG.theme !== 'custom') return;
+  const list = CFG.customThemes;
+  const active = list.find(t => t.id === ls('activeCustomTheme')) || list[0];
+  if (!active || !active.vars) return;
+  Object.entries(active.vars).forEach(([k, v]) => {
+    document.documentElement.style.setProperty(k, v);
+  });
+}
+
+// Hides sidebar navigation entries the user disabled from the Design Studio.
+function applyHiddenNav(){
+  const hidden = CFG.hiddenNav;
+  if (!hidden.length) return;
+  hidden.forEach(id => {
+    const node = document.getElementById('sb-' + id);
+    if (node) node.style.display = 'none';
+  });
+}
 
 let STATE = {
   user: null,          // {username, name, role, badge, permissions, theme}
@@ -149,6 +184,10 @@ function applyBranding(){
 
   if(el('sLayoutStyle'))el('sLayoutStyle').value=CFG.layout;
   if(el('sFontFamily'))el('sFontFamily').value=CFG.font;
+  if(el('sFontSize'))el('sFontSize').value=CFG.fontSize;
+  if(el('sAlign'))el('sAlign').value=CFG.align;
+  if(el('sRadius'))el('sRadius').value=CFG.radius;
+  if(el('sAnim'))el('sAnim').value=CFG.anim;
   if(el('sGlass'))el('sGlass').checked=CFG.glass;
   el('qsCompany').value=co;
   el('qsDomain').value=dom;
@@ -349,6 +388,10 @@ async function testGasServer(){
 function valLayout(v){ lset('layout', v); document.body.setAttribute('data-layout', v); }
 function valFont(v){ lset('font', v); document.body.setAttribute('data-font', v); }
 function valGlass(v){ lset('glass', !!v); document.body.setAttribute('data-glass', !!v); }
+function valFontSize(v){ lset('fontsize', v); document.body.setAttribute('data-fontsize', v); }
+function valAlign(v){ lset('align', v); document.body.setAttribute('data-align', v); }
+function valRadius(v){ lset('radius', v); document.body.setAttribute('data-radius', v); }
+function valAnim(v){ lset('anim', v); document.body.setAttribute('data-anim', v); }
 
 function setTheme(t){
   lset('theme',t);
