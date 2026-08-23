@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design Studio — ERP Console</title>
+<style>
+:root{
+  --bg:#07090f;--surface:#0c1018;--card:#111826;--card2:#141e2e;
+  --border:#1a2638;--border2:#223044;--accent:#00c8ff;--accent-dim:rgba(0,200,255,.12);
+  --text:#dde8f5;--text2:#8aa0bc;--text3:#4a6080;
+  --sans:'Inter',system-ui,sans-serif;--radius:8px;--radius-sm:5px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.top h1{font-size:20px}
+.top p{color:var(--text2);font-size:12px;margin-top:2px}
+.btn{border:1px solid var(--border2);background:var(--card2);color:var(--text);padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-family:var(--sans);transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#00131c;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{filter:brightness(1.1);color:#00131c}
+.btn.danger{border-color:#ff4455;color:#ff4455}
+.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.section h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{margin-bottom:12px;flex:1;min-width:140px}
+.field label{display:block;font-size:11px;color:var(--text2);margin-bottom:5px}
+select,input[type=text],input[type=number]{width:100%;background:var(--card);border:1px solid var(--border2);color:var(--text);padding:7px 9px;border-radius:var(--radius-sm);font-size:12px;font-family:var(--sans)}
+input[type=color]{width:44px;height:32px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--card);padding:2px;cursor:pointer}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.theme-swatch{border:2px solid var(--border2);border-radius:var(--radius-sm);padding:8px;cursor:pointer;text-align:center;font-size:11px;transition:.15s}
+.theme-swatch .dots{display:flex;justify-content:center;gap:3px;margin-bottom:6px}
+.theme-swatch .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.15)}
+.theme-swatch.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim)}
+.theme-swatch:hover{border-color:var(--accent)}
+.custom-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.custom-item{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px}
+.custom-item button{background:none;border:none;color:#ff4455;cursor:pointer;font-size:14px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.opt-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
+.opt-item input{accent-color:var(--accent)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--card);border:1px solid var(--accent);color:var(--text);padding:10px 18px;border-radius:var(--radius-sm);font-size:12px;opacity:0;transition:.25s;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* live preview mimics dashboard shell */
+.preview{border:1px solid var(--pv-border);border-radius:var(--pv-radius);overflow:hidden;background:var(--pv-bg);position:sticky;top:20px}
+.pv-header{height:44px;background:var(--pv-surface);border-bottom:1px solid var(--pv-border);display:flex;align-items:center;padding:0 14px;gap:8px;font-size:12px;color:var(--pv-text)}
+.pv-body{display:flex;min-height:360px}
+.pv-side{width:150px;background:var(--pv-surface);border-right:1px solid var(--pv-border);padding:10px 8px;display:flex;flex-direction:column;gap:4px}
+.pv-navitem{padding:7px 10px;border-radius:var(--pv-radius-sm);font-size:11.5px;color:var(--pv-text2)}
+.pv-navitem.active{background:var(--pv-accent-dim);color:var(--pv-accent)}
+.pv-main{flex:1;padding:16px;font-size:var(--pv-fontsize)}
+.pv-main[data-align="center"]{text-align:center}
+.pv-main[data-align="right"]{text-align:right}
+.pv-h{font-size:15px;font-weight:700;margin-bottom:4px;color:var(--pv-text)}
+.pv-sub{font-size:11px;color:var(--pv-text2);margin-bottom:14px}
+.pv-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv-card{background:var(--pv-card);border:1px solid var(--pv-border);border-radius:var(--pv-radius);padding:12px;transition:var(--pv-anim)}
+.pv-card:hover{transform:var(--pv-hover-transform)}
+.pv-card b{color:var(--pv-text)}
+.pv-card span{display:block;color:var(--pv-text2);font-size:11px;margin-top:4px}
+.pv-btn{display:inline-block;margin-top:12px;background:var(--pv-accent);color:#00131c;padding:8px 16px;border-radius:var(--pv-radius-sm);font-size:12px;font-weight:700;cursor:pointer}
+.footer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hint{font-size:10px;color:var(--text3);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>🎨 Design Studio</h1>
+      <p>Configure every visual aspect of the ERP Console — themes, fonts, sizes, alignment, layout, corner style, animations, and which menu options are shown.</p>
+    </div>
+    <div class="row">
+      <a class="btn" href="/d.html">← Back to Dashboard</a>
+      <button class="btn primary" onclick="saveAndApply()">💾 Save &amp; Apply</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="section">
+        <h2>① Theme</h2>
+        <div class="theme-grid" id="themeGrid"></div>
+        <div style="margin-top:16px">
+          <label style="font-size:11px;color:var(--text2)">Build a Custom Theme</label>
+          <div class="row" style="margin-top:8px">
+            <div class="field" style="max-width:90px"><label>Background</label><input type="color" id="cBg" value="#07090f"></div>
+            <div class="field" style="max-width:90px"><label>Surface</label><input type="color" id="cSurface" value="#0c1018"></div>
+            <div class="field" style="max-width:90px"><label>Card</label><input type="color" id="cCard" value="#111826"></div>
+            <div class="field" style="max-width:90px"><label>Border</label><input type="color" id="cBorder" value="#1a2638"></div>
+            <div class="field" style="max-width:90px"><label>Text</label><input type="color" id="cText" value="#dde8f5"></div>
+            <div class="field" style="max-width:90px"><label>Accent</label><input type="color" id="cAccent" value="#00c8ff"></div>
+          </div>
+          <div class="row" style="align-items:flex-end">
+            <div class="field"><label>Theme Name</label><input type="text" id="cName" placeholder="e.g. Midnight Rose"></div>
+            <button class="btn" onclick="saveCustomTheme()">＋ Save Custom Theme</button>
+          </div>
+          <div class="custom-list" id="customList"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>② Typography &amp; Sizing</h2>
+        <div class="row">
+          <div class="field">
+            <label>Font Family</label>
+            <select id="font">
+              <option value="default">Inter (Clean Modern Sans)</option>
+              <option value="outfit">Outfit (Geometric &amp; Bold)</option>
+              <option value="mono">IBM Plex Mono (Technical)</option>
+              <option value="system">System Default</option>
+              <option value="serif">Georgia (Classic Serif)</option>
+              <option value="rounded">Rounded (Friendly)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Font Size</label>
+            <select id="fontsize">
+              <option value="sm">Small</option>
+              <option value="md">Medium (Default)</option>
+              <option value="lg">Large</option>
+              <option value="xl">Extra Large</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Content Alignment</label>
+            <select id="align">
+              <option value="left">Left (Default)</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>③ Layout &amp; Design</h2>
+        <div class="row">
+          <div class="field">
+            <label>Layout Structure</label>
+            <select id="layout">
+              <option value="default">Standard Sidebar</option>
+              <option value="topbar">Horizontal Topbar</option>
+              <option value="compact">Compact Density</option>
+              <option value="spacious">Spacious</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Corner Style</label>
+            <select id="radius">
+              <option value="sharp">Sharp (Square)</option>
+              <option value="soft">Soft (Default)</option>
+              <option value="round">Round</option>
+              <option value="pill">Pill</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Glassmorphism</label>
+            <select id="glass">
+              <option value="false">Off</option>
+              <option value="true">On (Frosted Glass)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>④ Animations</h2>
+        <div class="field" style="max-width:260px">
+          <label>Motion Intensity</label>
+          <select id="anim">
+            <option value="none">None (Reduce Motion)</option>
+            <option value="subtle">Subtle</option>
+            <option value="normal">Normal (Default)</option>
+            <option value="playful">Playful (Hover Effects)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>⑤ Menu Options — Add / Remove</h2>
+        <p class="hint" style="margin-bottom:10px">Untick any option to hide it from the dashboard sidebar. Tick it again to bring it back.</p>
+        <div class="opt-grid" id="navGrid"></div>
+      </div>
+
+      <div class="section">
+        <h2>Data</h2>
+        <div class="footer-actions">
+          <button class="btn primary" onclick="saveAndApply()">💾 Save &amp; Apply</button>
+          <button class="btn" onclick="exportSettings()">⬇ Export Settings (JSON)</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()">⬆ Import Settings</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importSettings(this.files[0])">
+          <button class="btn danger" onclick="resetSettings()">↺ Reset to Defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="preview" id="preview">
+        <div class="pv-header">🏢 ERP Console — Live Preview</div>
+        <div class="pv-body">
+          <div class="pv-side">
+            <div class="pv-navitem active">📊 Dashboard</div>
+            <div class="pv-navitem">📅 Attendance</div>
+            <div class="pv-navitem">👥 Employees</div>
+            <div class="pv-navitem">📡 Devices</div>
+            <div class="pv-navitem">🎫 Tickets</div>
+            <div class="pv-navitem">🔧 Settings</div>
+          </div>
+          <div class="pv-main" id="pvMain" data-align="left">
+            <div class="pv-h">Welcome back</div>
+            <div class="pv-sub">This preview updates live as you change settings.</div>
+            <div class="pv-cards">
+              <div class="pv-card"><b>128</b><span>Present Today</span></div>
+              <div class="pv-card"><b>12</b><span>Absent Today</span></div>
+              <div class="pv-card"><b>4</b><span>Devices Online</span></div>
+              <div class="pv-card"><b>3</b><span>Open Tickets</span></div>
+            </div>
+            <div class="pv-btn">Sample Button</div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">The preview mirrors the dashboard's design tokens. Click "Save &amp; Apply" to push these settings to the actual ERP Console (open in another tab or refresh it after saving).</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// -- Definitions matching the dashboard's built-in theme presets (d.html) --
+const THEMES = [
+  {id:'dark',      label:'Dark',      bg:'#07090f', card:'#111826', accent:'#00c8ff', text:'#dde8f5'},
+  {id:'light',     label:'Light',     bg:'#eef2f7', card:'#ffffff', accent:'#0077cc', text:'#0f1f33'},
+  {id:'dracula',   label:'Dracula',   bg:'#282a36', card:'#282a36', accent:'#ff79c6', text:'#f8f8f2'},
+  {id:'nord',      label:'Nord',      bg:'#2e3440', card:'#2e3440', accent:'#88c0d0', text:'#eceff4'},
+  {id:'solarized', label:'Solarized', bg:'#002b36', card:'#002b36', accent:'#2aa198', text:'#fdf6e3'},
+  {id:'matrix',    label:'Matrix',    bg:'#000000', card:'#0a0e0a', accent:'#00ff00', text:'#00ff00'},
+  {id:'cyberpunk', label:'Cyberpunk', bg:'#fcee09', card:'#000000', accent:'#00f0ff', text:'#00f0ff'},
+  {id:'sapphire',  label:'Sapphire',  bg:'#0b1120', card:'#0b1120', accent:'#3b82f6', text:'#f8fafc'},
+  {id:'emerald',   label:'Emerald',   bg:'#064e3b', card:'#064e3b', accent:'#10b981', text:'#ecfdf5'},
+  {id:'dimmed',    label:'Dimmed',    bg:'#18181b', card:'#18181b', accent:'#38bdf8', text:'#f4f4f5'},
+  {id:'synthwave', label:'Synthwave', bg:'#2b213a', card:'#2b213a', accent:'#ff7edb', text:'#f8f8f2'},
+  {id:'oceanic',   label:'Oceanic',   bg:'#0f1c2e', card:'#0f1c2e', accent:'#64ffda', text:'#ccd6f6'},
+  {id:'sunset',    label:'Sunset',    bg:'#3a202d', card:'#3a202d', accent:'#ff9e7c', text:'#fef6e4'},
+];
+
+const NAV_ITEMS = [
+  {id:'today',label:'📊 Dashboard / Today'},
+  {id:'history',label:'📅 Attendance History'},
+  {id:'calendar',label:'🗓 Calendar'},
+  {id:'messages',label:'💬 Messages'},
+  {id:'notes',label:'📝 Notes'},
+  {id:'voip',label:'☎ VoIP'},
+  {id:'employees',label:'👥 Employees'},
+  {id:'tickets',label:'🎫 Helpdesk Tickets'},
+  {id:'counters',label:'🎟 Token Counters'},
+  {id:'drive',label:'🖴 Drive Storage'},
+  {id:'ittools',label:'🛠 IT Tools'},
+  {id:'devices',label:'📡 Devices'},
+  {id:'punch',label:'👆 Punch'},
+  {id:'attlogs',label:'📋 Attendance Logs'},
+  {id:'sql',label:'🗄 SQL Console'},
+  {id:'admin',label:'🛡 Admin'},
+  {id:'audit',label:'📋 Audit Log'},
+  {id:'terminal',label:'⌨ Terminal'},
+  {id:'settings',label:'🔧 Settings'},
+  {id:'sos',label:'🆘 SOS'},
+];
+
+// -- localStorage helpers (matches shared.js `erp_` key convention) --
+function ls(k){ return localStorage.getItem('erp_'+k); }
+function lset(k,v){ localStorage.setItem('erp_'+k, v); }
+function tryJ(s,d){ try{ return JSON.parse(s) ?? d; }catch{ return d; } }
+
+let state = {
+  theme: ls('theme') || 'dark',
+  activeCustomTheme: ls('activeCustomTheme') || '',
+  font: ls('font') || 'default',
+  fontsize: ls('fontsize') || 'md',
+  align: ls('align') || 'left',
+  layout: ls('layout') || 'default',
+  radius: ls('radius') || 'soft',
+  glass: ls('glass') === 'true',
+  anim: ls('anim') || 'normal',
+  hiddenNav: tryJ(ls('hiddenNav'), []),
+  customThemes: tryJ(ls('customThemes'), []),
+};
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+function renderThemeGrid(){
+  const grid = document.getElementById('themeGrid');
+  grid.innerHTML = '';
+  THEMES.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'theme-swatch' + (state.theme === t.id ? ' active' : '');
+    div.innerHTML = `<div class="dots">
+        <span class="dot" style="background:${t.bg}"></span>
+        <span class="dot" style="background:${t.card}"></span>
+        <span class="dot" style="background:${t.accent}"></span>
+      </div>${t.label}`;
+    div.onclick = () => { state.theme = t.id; state.activeCustomTheme=''; renderThemeGrid(); updatePreview(); };
+    grid.appendChild(div);
+  });
+  state.customThemes.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'theme-swatch' + (state.theme === 'custom' && state.activeCustomTheme === t.id ? ' active' : '');
+    div.innerHTML = `<div class="dots">
+        <span class="dot" style="background:${t.vars['--bg']}"></span>
+        <span class="dot" style="background:${t.vars['--card']}"></span>
+        <span class="dot" style="background:${t.vars['--accent']}"></span>
+      </div>${t.name} ★`;
+    div.onclick = () => { state.theme = 'custom'; state.activeCustomTheme = t.id; renderThemeGrid(); updatePreview(); };
+    grid.appendChild(div);
+  });
+}
+
+function renderCustomList(){
+  const box = document.getElementById('customList');
+  box.innerHTML = '';
+  if (!state.customThemes.length){
+    box.innerHTML = '<p class="hint">No custom themes saved yet.</p>';
+    return;
+  }
+  state.customThemes.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'custom-item';
+    row.innerHTML = `<span>${t.name}</span>`;
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    del.title = 'Remove this custom theme';
+    del.onclick = () => {
+      state.customThemes = state.customThemes.filter(x => x.id !== t.id);
+      if (state.activeCustomTheme === t.id){ state.theme = 'dark'; state.activeCustomTheme = ''; }
+      renderThemeGrid(); renderCustomList(); updatePreview();
+    };
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+function saveCustomTheme(){
+  const name = (document.getElementById('cName').value || '').trim();
+  if (!name){ toast('Please give your custom theme a name'); return; }
+  const id = 'c' + Date.now();
+  const t = {
+    id, name,
+    vars: {
+      '--bg': document.getElementById('cBg').value,
+      '--surface': document.getElementById('cSurface').value,
+      '--card': document.getElementById('cCard').value,
+      '--card2': document.getElementById('cCard').value,
+      '--border': document.getElementById('cBorder').value,
+      '--border2': document.getElementById('cBorder').value,
+      '--text': document.getElementById('cText').value,
+      '--text2': document.getElementById('cText').value,
+      '--accent': document.getElementById('cAccent').value,
+      '--accent-dim': document.getElementById('cAccent').value + '33',
+    }
+  };
+  state.customThemes.push(t);
+  state.theme = 'custom';
+  state.activeCustomTheme = id;
+  document.getElementById('cName').value = '';
+  renderThemeGrid(); renderCustomList(); updatePreview();
+  toast('Custom theme "'+name+'" saved');
+}
+
+function renderNavGrid(){
+  const grid = document.getElementById('navGrid');
+  grid.innerHTML = '';
+  NAV_ITEMS.forEach(item => {
+    const wrap = document.createElement('label');
+    wrap.className = 'opt-item';
+    const checked = !state.hiddenNav.includes(item.id);
+    wrap.innerHTML = `<input type="checkbox" data-nav="${item.id}" ${checked?'checked':''}> ${item.label}`;
+    wrap.querySelector('input').onchange = (e) => {
+      if (e.target.checked) state.hiddenNav = state.hiddenNav.filter(x => x !== item.id);
+      else if (!state.hiddenNav.includes(item.id)) state.hiddenNav.push(item.id);
+    };
+    grid.appendChild(wrap);
+  });
+}
+
+function getThemeVars(){
+  if (state.theme === 'custom'){
+    const t = state.customThemes.find(x => x.id === state.activeCustomTheme);
+    if (t) return t.vars;
+  }
+  const t = THEMES.find(x => x.id === state.theme) || THEMES[0];
+  return {'--bg':t.bg,'--surface':t.bg,'--card':t.card,'--card2':t.card,'--border':'#33415580','--accent':t.accent,'--accent-dim':t.accent+'33','--text':t.text,'--text2':t.text+'aa'};
+}
+
+const RADIUS_MAP = {sharp:'0px',soft:'8px',round:'16px',pill:'24px'};
+const RADIUS_SM_MAP = {sharp:'0px',soft:'5px',round:'10px',pill:'16px'};
+const FONT_MAP = {default:"'Inter',sans-serif",outfit:"'Outfit',sans-serif",mono:"'IBM Plex Mono',monospace",system:"system-ui,sans-serif",serif:"Georgia,serif",rounded:"ui-rounded,'Segoe UI Rounded',sans-serif"};
+const FONTSIZE_MAP = {sm:'12px',md:'13px',lg:'15px',xl:'17px'};
+const ANIM_MAP = {none:'none',subtle:'all .5s',normal:'all .25s',playful:'all .15s'};
+const HOVER_MAP = {none:'none',subtle:'none',normal:'none',playful:'translateY(-3px)'};
+
+function updatePreview(){
+  const vars = getThemeVars();
+  const pv = document.getElementById('preview');
+  Object.entries(vars).forEach(([k,v]) => pv.style.setProperty('--pv-'+k.replace('--',''), v));
+  pv.style.setProperty('--pv-bg', vars['--bg']);
+  pv.style.setProperty('--pv-surface', vars['--surface']||vars['--bg']);
+  pv.style.setProperty('--pv-card', vars['--card']);
+  pv.style.setProperty('--pv-border', vars['--border']||'#33415580');
+  pv.style.setProperty('--pv-text', vars['--text']);
+  pv.style.setProperty('--pv-text2', vars['--text2']||vars['--text']);
+  pv.style.setProperty('--pv-accent', vars['--accent']);
+  pv.style.setProperty('--pv-accent-dim', vars['--accent-dim']||vars['--accent']+'33');
+  pv.style.setProperty('--pv-radius', RADIUS_MAP[state.radius]);
+  pv.style.setProperty('--pv-radius-sm', RADIUS_SM_MAP[state.radius]);
+  pv.style.setProperty('--pv-fontsize', FONTSIZE_MAP[state.fontsize]);
+  pv.style.setProperty('--pv-anim', ANIM_MAP[state.anim]);
+  pv.style.setProperty('--pv-hover-transform', HOVER_MAP[state.anim]);
+  pv.style.fontFamily = FONT_MAP[state.font];
+  document.getElementById('pvMain').setAttribute('data-align', state.align);
+}
+
+function syncFormFromState(){
+  document.getElementById('font').value = state.font;
+  document.getElementById('fontsize').value = state.fontsize;
+  document.getElementById('align').value = state.align;
+  document.getElementById('layout').value = state.layout;
+  document.getElementById('radius').value = state.radius;
+  document.getElementById('glass').value = String(state.glass);
+  document.getElementById('anim').value = state.anim;
+}
+
+['font','fontsize','align','layout','radius','anim'].forEach(id => {
+  document.getElementById(id).addEventListener('change', e => { state[id] = e.target.value; updatePreview(); });
+});
+document.getElementById('glass').addEventListener('change', e => { state.glass = e.target.value === 'true'; });
+
+function saveAndApply(){
+  lset('theme', state.theme);
+  lset('activeCustomTheme', state.activeCustomTheme);
+  lset('font', state.font);
+  lset('fontsize', state.fontsize);
+  lset('align', state.align);
+  lset('layout', state.layout);
+  lset('radius', state.radius);
+  lset('glass', String(state.glass));
+  lset('anim', state.anim);
+  lset('hiddenNav', JSON.stringify(state.hiddenNav));
+  lset('customThemes', JSON.stringify(state.customThemes));
+  toast('Settings saved — reopen or refresh the Dashboard to see them applied');
+}
+
+function exportSettings(){
+  const data = {};
+  ['theme','activeCustomTheme','font','fontsize','align','layout','radius','glass','anim'].forEach(k => data[k]=state[k]);
+  data.hiddenNav = state.hiddenNav;
+  data.customThemes = state.customThemes;
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'erp-appearance-settings.json';
+  a.click();
+}
+
+function importSettings(file){
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      state = Object.assign(state, data);
+      state.hiddenNav = data.hiddenNav || [];
+      state.customThemes = data.customThemes || [];
+      renderThemeGrid(); renderCustomList(); renderNavGrid(); syncFormFromState(); updatePreview();
+      toast('Settings imported — click Save & Apply to persist them');
+    }catch(err){ toast('Invalid settings file'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetSettings(){
+  if (!confirm('Reset all appearance customizations to defaults?')) return;
+  ['theme','activeCustomTheme','font','fontsize','align','layout','radius','glass','anim','hiddenNav','customThemes'].forEach(k => localStorage.removeItem('erp_'+k));
+  state = {theme:'dark',activeCustomTheme:'',font:'default',fontsize:'md',align:'left',layout:'default',radius:'soft',glass:false,anim:'normal',hiddenNav:[],customThemes:[]};
+  renderThemeGrid(); renderCustomList(); renderNavGrid(); syncFormFromState(); updatePreview();
+  toast('Reset to defaults');
+}
+
+// -- init --
+renderThemeGrid();
+renderCustomList();
+renderNavGrid();
+syncFormFromState();
+updatePreview();
+</script>
+</body>
+</html>

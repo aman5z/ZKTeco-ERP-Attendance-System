@@ -3235,6 +3235,11 @@ def zk_page():
 def ad_page():
     return send_from_directory(SCRIPT_DIR, "d.html")
 
+@app.route("/customize")
+@app.route("/customize.html")
+def customize_page():
+    return send_from_directory(SCRIPT_DIR, "customize.html")
+
 
 @app.route("/static/<path:filename>")
 def static_files(filename):

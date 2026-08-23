@@ -229,6 +229,8 @@ body[data-layout="compact"] .btn { padding: 4px 10px; font-size: 11px; }
 body[data-font="outfit"] { --sans: 'Outfit', sans-serif; --mono: 'Outfit', sans-serif; }
 body[data-font="mono"] { --sans: 'IBM Plex Mono', monospace; }
 body[data-font="system"] { --sans: system-ui, -apple-system, sans-serif; }
+body[data-font="serif"] { --sans: Georgia, 'Times New Roman', serif; }
+body[data-font="rounded"] { --sans: ui-rounded, 'Segoe UI Rounded', 'Arial Rounded MT Bold', sans-serif; }
 
 body[data-glass="true"] .header, body[data-glass="true"] .sidebar {
   background: color-mix(in srgb, var(--surface) 65%, transparent) !important;
@@ -2206,6 +2208,7 @@ input:checked+.slider:before{transform:translateX(16px);background:#000}
                   <option value="default">Standard Navigation (Sidebar)</option>
                   <option value="topbar">Horizontal Topbar (Tabs)</option>
                   <option value="compact">Compact Density (Data Heavy)</option>
+                  <option value="spacious">Spacious (Extra Breathing Room)</option>
                 </select>
                 <label>Typography Style</label>
                 <select class="form-control" id="sFontFamily" onchange="valFont(this.value)" style="margin-bottom:8px">
@@ -2213,8 +2216,38 @@ input:checked+.slider:before{transform:translateX(16px);background:#000}
                   <option value="outfit">Outfit (Geometric & Bold)</option>
                   <option value="mono">IBM Plex Mono (Technical)</option>
                   <option value="system">System Default</option>
+                  <option value="serif">Georgia (Classic Serif)</option>
+                  <option value="rounded">Rounded (Friendly)</option>
+                </select>
+                <label>Font Size</label>
+                <select class="form-control" id="sFontSize" onchange="valFontSize(this.value)" style="margin-bottom:8px">
+                  <option value="sm">Small</option>
+                  <option value="md">Medium (Default)</option>
+                  <option value="lg">Large</option>
+                  <option value="xl">Extra Large</option>
+                </select>
+                <label>Content Alignment</label>
+                <select class="form-control" id="sAlign" onchange="valAlign(this.value)" style="margin-bottom:8px">
+                  <option value="left">Left (Default)</option>
+                  <option value="center">Center</option>
+                  <option value="right">Right</option>
+                </select>
+                <label>Corner Style</label>
+                <select class="form-control" id="sRadius" onchange="valRadius(this.value)" style="margin-bottom:8px">
+                  <option value="sharp">Sharp (Square)</option>
+                  <option value="soft">Soft (Default)</option>
+                  <option value="round">Round</option>
+                  <option value="pill">Pill</option>
+                </select>
+                <label>Animation Intensity</label>
+                <select class="form-control" id="sAnim" onchange="valAnim(this.value)" style="margin-bottom:8px">
+                  <option value="none">None (Reduce Motion)</option>
+                  <option value="subtle">Subtle</option>
+                  <option value="normal">Normal (Default)</option>
+                  <option value="playful">Playful</option>
                 </select>
                 <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sGlass" onchange="valGlass(this.checked)"> Enable Premium Glassmorphism UI</label>
+                <a class="btn btn-secondary btn-sm" href="/customize.html" target="_blank" style="display:inline-block;margin-top:12px">🎨 Open Design Studio (Full Customization)</a>
               </div>
             </div>
           <div>
